@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0b3242);--soft:light-dark(#cbe8f2,#12404f);--line:light-dark(#06222e26,#dff1f726);--mut:light-dark(#3b5864,#9ec4d2);--acc:#ff2e7e}
+:root{color-scheme:light dark;--bg:light-dark(#fdf0e3,#2a0f07);--ink:light-dark(#3a1408,#fdeee0);--card:light-dark(#fffaf4,#3a170c);--soft:light-dark(#fbdcc2,#552414);--line:light-dark(#3a140826,#fdeee026);--mut:light-dark(#7a4a33,#e0b49a);--acc:light-dark(#c93d0c,#ff8a4c);--on-acc:light-dark(#ffffff,#2a0f07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -27,14 +27,27 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <body>
 
 <style>
-header{background:#06222e;color:#dff1f7;padding:26px 0 22px;border-bottom:1px solid #dff1f726}
+header{background:linear-gradient(120deg,#5c1606,#a8300a 55%,#d4620f);color:#fff4ea;padding:26px 0 22px;border-bottom:1px solid #fff4ea26}
 header h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
-header h1 b{color:var(--acc);font-weight:700}
-header p{margin:8px 0 0;color:#9ec4d2;max-width:70ch}
+header h1 b{color:#ffd27a;font-weight:700}
+header p{margin:8px 0 0;color:#ffe2cc;max-width:70ch}
+.ver{margin-top:12px;font-size:14px;color:#ffe2cc}
+.ver summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.ver summary::-webkit-details-marker{display:none}
+.ver summary b{background:#fff4ea;color:#5c1606;border-radius:999px;padding:2px 10px;font-weight:600}
+.ver summary:focus-visible{outline:3px solid #ffd27a;outline-offset:2px;border-radius:8px}
+.ver ul{margin:4px 0 0;padding-left:20px;max-width:70ch}
+.ver li{margin:2px 0}
 </style>
 <header><div class="wrap">
 <h1>เครื่องคิดเลข<b>พีชคณิต</b></h1>
 <p>แก้สมการ แยกตัวประกอบ กระจาย หาอนุพันธ์ และวาดกราฟ พร้อมแสดงขั้นตอน เหมือนเครื่องคิดเลขพีชคณิตในมือคุณ</p>
+<details class="ver"><summary><b>เวอร์ชัน 1.2.0</b><span>อัปเดตล่าสุด 14 ธ.ค. 2569 · ดูว่ามีอะไรใหม่</span></summary>
+<ul>
+<li><strong>1.2.0</strong> (14 ธ.ค. 2569): เปลี่ยนเป็นโทนสีร้อน และแสดงเวอร์ชันการอัปเดต</li>
+<li><strong>1.1.0</strong> (14 ธ.ค. 2569): สมการตรีโกณแสดงคำตอบทั่วไป เช่น x = π/6 + 2kπ และโหมดลดรูปไม่สลับไปโหมดแก้สมการเองอีกแล้ว</li>
+<li><strong>1.0.0</strong>: เวอร์ชันแรก</li>
+</ul></details>
 </div></header>
 
 <style>
@@ -59,7 +72,7 @@ textarea{width:100%;min-height:92px;resize:vertical;border:2px solid var(--ink);
 .keys .n{background:var(--bg);border:1px solid var(--line)}
 .keys .o{background:var(--ink);color:var(--bg)}
 .keys .x{background:transparent;border:1px solid var(--line)}
-.keys .go{grid-column:span 2;background:var(--acc);color:#fff;font-size:18px}
+.keys .go{grid-column:span 2;background:var(--acc);color:var(--on-acc);font-size:18px}
 </style>
 <section class="card" aria-label="เครื่องคิดเลข">
 <div class="tabs scroll" role="tablist" id="tabs"></div>
@@ -129,7 +142,7 @@ canvas{display:block;width:100%;height:100%;cursor:grab;color:var(--ink)}
 {
 const $=id=>document.getElementById(id);
 const inp=$('inp'),out=$('out'),cv=$('cv');
-const COLORS=['#ff2e7e','#1f8fff','#f59e0b','#10b39b','#8b5cf6'];
+const COLORS=['#e8501c','#8e44ad','#e09a00','#2e8b6e','#d81b60'];
 const CONST=new Set(['pi','e','i','E','PI','Infinity','NaN','tau','phi','true','false']);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex=(s,d)=>{try{return katex.renderToString(s,{throwOnError:false,displayMode:!!d})}catch(e){return esc(s)}};
@@ -334,7 +347,7 @@ function periodicSolve(f,v,P,rows,steps,plot){
  const ap=fam.filter(s=>s.r&&!isNiceNum(s.r));
  if(ap.length)rows.push({lab:'ค่าโดยประมาณ (k = 0)',x:ap.map(s=>`${s.b.exact?s.b.tex:v}\\approx ${dec(s.r)}`).join(',\\quad ')});
  rows.push({steps});
- plot.pts=fam.flatMap(s=>[-1,0,1].map(k=>s.r+k*Q)).sort((a,b)=>a-b).map(x=>[x,plot.fns[0].f(x)]);
+ plot.pts=fam.map(s=>[s.r,plot.fns[0].f(s.r)]);
  return{rows,copy:fam.map(s=>s.txt).join(', ')+' (k เป็นจำนวนเต็ม)',plot};
 }
 
@@ -506,7 +519,7 @@ function draw(){
    if(pen&&Math.abs(yy-py)>h)pen=false;
    if(pen)c.lineTo(px,yy);else c.moveTo(px,yy);pen=true;py=yy}
   c.stroke()});
- for(const[x,y]of G.pts){if(!isFinite(y))continue;c.fillStyle='#ff2e7e';c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
+ for(const[x,y]of G.pts){if(!isFinite(y))continue;c.fillStyle=COLORS[0];c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
   c.fillStyle=ink;c.textAlign='left';c.font='600 13px Inter,sans-serif';c.fillText(`(${fm(x)}, ${fm(y)})`,X(x)+9,Y(y)-9)}
 }
 const ro=new ResizeObserver(draw);ro.observe(cv);
