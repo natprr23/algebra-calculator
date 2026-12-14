@@ -1,0 +1,19 @@
+{
+  "verified_on": "2026-12-14",
+  "site": "https://natprr23.github.io/algebra-calculator/",
+  "note": "expect_tex = TeX annotation ของแถวคำตอบ (.big.ans) ตามที่แสดงบนเว็บจริง",
+  "cases": [
+    {"mode": "solve", "input": "x^2 - 5x + 6 = 0", "expect_tex": "\\begin{gathered}x_{1}=2\\\\x_{2}=3\\end{gathered}", "expect_values": [2, 3]},
+    {"mode": "solve", "input": "2x^2 + 3x + 5 = 0", "expect_tex": "\\begin{gathered}x_{1}=\\dfrac{-3+\\sqrt{31}i}{4}\\\\x_{2}=\\dfrac{-3-\\sqrt{31}i}{4}\\end{gathered}", "expect_complex": [[-0.75, 1.3919410907], [-0.75, -1.3919410907]]},
+    {"mode": "solve", "input": "x^3 - 6x^2 + 11x - 6 = 0", "expect_tex": "\\begin{gathered}x_{1}=1\\\\x_{2}=2\\\\x_{3}=3\\end{gathered}", "expect_values": [1, 2, 3]},
+    {"mode": "solve", "input": "x + y = 10\n2x - y = 2", "expect_tex": "x=4,\\quad y=6", "expect_values": {"x": 4, "y": 6}},
+    {"mode": "solve", "input": "(x+1)/(x-2) = 3", "expect_tex": "\\begin{gathered}x=\\frac{7}{2}\\end{gathered}", "expect_values": [3.5]},
+    {"mode": "solve", "input": "sin(x) = 0.5", "expect_tex": "\\begin{gathered}x=\\frac{\\pi}{6} + 2k\\pi\\\\x=\\frac{5\\pi}{6} + 2k\\pi\\\\k\\in\\mathbb{Z}\\end{gathered}", "expect_contains_values": [0.5235987756, 2.617993878]},
+    {"mode": "solve", "input": "sin(x) = 0", "expect_tex": "\\begin{gathered}x=k\\pi\\\\k\\in\\mathbb{Z}\\end{gathered}"},
+    {"mode": "alg", "input": "x^2 = 4", "expect_error_contains": "แก้สมการ", "expect_mode_stays": "alg"},
+    {"mode": "alg", "input": "(x^2 - 1)/(x^2 + 2x + 1)", "expect_tex": "\\dfrac{x - 1}{x + 1}", "expect_condition": "x\\neq -1"},
+    {"mode": "alg", "input": "x^4 - 5x^2 + 4", "expect_factors": ["x - 2", "x - 1", "x + 1", "x + 2"]},
+    {"mode": "calc", "input": "3/4 + 5/6", "expect_tex": "\\frac{3}{4}+\\frac{5}{6} = \\frac{19}{12}\\approx 1.583333333"},
+    {"mode": "cal", "input": "x^3 - 2x", "bounds": [0, 2], "expect_derivative": "3x^2 - 2", "expect_definite_integral": 0}
+  ]
+}

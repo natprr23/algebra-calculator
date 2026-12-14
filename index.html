@@ -298,6 +298,46 @@ function numRoots(F,lo=-50,hi=50){
 }
 const fnOf=(node,v)=>{const c=node.compile();return x=>{try{const y=c.evaluate({[v]:x});return typeof y==='number'?y:NaN}catch(e){return NaN}}};
 
+/* ---------- periodic (trig) equations ---------- */
+function periodOf(f,v){
+ const TR={sin:2,cos:2,sec:2,csc:2,tan:1,cot:1},ps=[];let bad=false;
+ f.traverse(n=>{if(bad||!n.isFunctionNode||!TR[n.fn.name]||n.args.length!==1||!vars(n.args[0]).includes(v))return;
+  try{const d=math.derivative(n.args[0],v);if(vars(d).includes(v)){bad=true;return}const k=Math.abs(Number(d.evaluate()));if(!k||!isFinite(k)){bad=true;return}ps.push(TR[n.fn.name]*Math.PI/k)}catch(e){bad=true}});
+ if(bad||!ps.length)return null;
+ const p0=Math.max(...ps),F=fnOf(f,v);
+ for(let m=1;m<=12;m++){const P=p0*m;if(!ps.every(p=>Math.abs(P/p-Math.round(P/p))<1e-9))continue;
+  let n=0;for(let i=0;i<40;i++){const x=-20+i*1.0137,a=F(x),b=F(x+P);if(!isFinite(a)||!isFinite(b))continue;if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a)))return null;n++}
+  return n>=10?P:null}
+ return null;
+}
+function piFmt(x){ // {tex, txt, exact, n, d} ; n/d set when x = (n/d)π
+ if(Math.abs(x)<1e-12)return{tex:'0',txt:'0',exact:1};
+ for(let d=1;d<=24;d++){let n=Math.round(x/Math.PI*d);if(n&&Math.abs(n*Math.PI/d-x)<1e-9){const g=gcd(n,d);n/=g;const dd=d/g,a=Math.abs(n),s=n<0?'-':'',num=(a===1?'':a)+'\\pi';
+  return{tex:s+(dd===1?num:`\\frac{${num}}{${dd}}`),txt:s+(a===1?'':a)+'π'+(dd===1?'':'/'+dd),exact:1,n,d:dd}}}
+ const t=numTex(x);return{tex:t,txt:dec(x),exact:!/\./.test(t)};
+}
+function periodicSolve(f,v,P,rows,steps,plot){
+ const F=fnOf(f,v);let rs=numRoots(F,-P*0.01,P*1.01);
+ try{const D=fnOf(math.derivative(f,v),v);rs=rs.concat(numRoots(D,-P*0.01,P*1.01).filter(x=>Math.abs(F(x))<1e-9))}catch(e){} // รากแตะแกน (ไม่เปลี่ยนเครื่องหมาย)
+ rs=rs.map(r=>{r=((r%P)+P)%P;return P-r<1e-9?0:r}).sort((a,b)=>a-b);
+ rs=rs.filter((x,i)=>!i||Math.abs(x-rs[i-1])>1e-7);if(rs.length>1&&Math.abs(rs[0]+P-rs[rs.length-1])<1e-7)rs.pop();
+ let Q=P;const n=rs.length;
+ if(n>1&&rs.every((x,i)=>Math.abs((i<n-1?rs[i+1]:rs[0]+P)-x-P/n)<1e-7)){Q=P/n;rs=[rs[0]]}
+ const pf=piFmt(P),qf=piFmt(Q);
+ steps.push({t:`ฟังก์ชันเป็นคาบ มีคาบ ${pf.txt} จึงหาคำตอบเชิงตัวเลขในหนึ่งคาบ`,x:`0\\le ${v}<${pf.tex}`});
+ if(!n){rows.push({lab:'คำตอบ',x:'\\text{ไม่มีคำตอบ}',ans:1});rows.push({steps});return{rows,copy:'ไม่มีคำตอบ',plot}}
+ const kt=qf.n?(a=>(qf.d===1?`${a}k\\pi`:`\\frac{${a}k\\pi}{${qf.d}}`))(Math.abs(qf.n)===1?'':Math.abs(qf.n)):`${qf.tex}k`;
+ const ktx=qf.n?`${Math.abs(qf.n)===1?'':Math.abs(qf.n)}kπ${qf.d===1?'':'/'+qf.d}`:`${qf.txt}k`;
+ const fam=rs.map(r=>{const b=piFmt(r);return{r,b,tex:`${v}${b.exact?'=':'\\approx '}${b.tex==='0'?'':b.tex+' + '}${kt}`,txt:`${v} = ${b.txt==='0'?'':b.txt+' + '}${ktx}`}});
+ steps.push({t:'บวกด้วยพหุคูณของคาบ (k เป็นจำนวนเต็ม)',x:''});
+ rows.push({lab:fam.length>1?`คำตอบทั่วไป (${fam.length} ชุด)`:'คำตอบทั่วไป',x:fam.map(s=>s.tex).join('\\\\')+`\\\\k\\in\\mathbb{Z}`,ans:1,disp:1});
+ const ap=fam.filter(s=>s.r&&!isNiceNum(s.r));
+ if(ap.length)rows.push({lab:'ค่าโดยประมาณ (k = 0)',x:ap.map(s=>`${s.b.exact?s.b.tex:v}\\approx ${dec(s.r)}`).join(',\\quad ')});
+ rows.push({steps});
+ plot.pts=fam.flatMap(s=>[-1,0,1].map(k=>s.r+k*Q)).sort((a,b)=>a-b).map(x=>[x,plot.fns[0].f(x)]);
+ return{rows,copy:fam.map(s=>s.txt).join(', ')+' (k เป็นจำนวนเต็ม)',plot};
+}
+
 /* ---------- modes ---------- */
 function solveOne(s){
  const[L,R]=splitEq(s);const nL=math.parse(L),nR=math.parse(R),f=math.parse(`(${L})-(${R})`);
@@ -317,6 +357,7 @@ function solveOne(s){
  const c=getCoeffs(num,v);let sols;
  const plot={fns:[{f:fnOf(nL,v),tex:T(nL)},{f:fnOf(nR,v),tex:T(nR)}],v};
  if(den)steps.push({t:'คูณตลอดด้วยตัวส่วน (ตัวส่วนต้องไม่เป็น 0)',x:`${T(num)}=0,\\quad ${T(den)}\\neq 0`});
+ if(!c&&!den){const P=periodOf(f,v);if(P)return periodicSolve(f,v,P,rows,steps,plot)}
  if(c){sols=polySolve(c,v,steps)}
  else{const F=fnOf(f,v);sols=numRoots(F).map(x=>({tex:numTex(x),v:[x,0],approx:!isNiceNum(x)}));steps.push({t:'สมการไม่ใช่พหุนาม จึงหาคำตอบเชิงตัวเลขในช่วง −50 ถึง 50',x:''})}
  if(sols==='all'){rows.push({lab:'คำตอบ',x:`\\text{ทุกจำนวนจริงเป็นคำตอบ}`,ans:1});rows.push({steps});return{rows,copy:'ทุกจำนวนจริง',plot}}
@@ -351,7 +392,7 @@ function solveSys(ls){
  return{rows,copy:V.map((v,i)=>`${v} = ${dec(X[i])}`).join(', '),plot};
 }
 function algebra(s){
- if(/(?<![<>=!])=(?!=)/.test(s)){setMode('solve');return solve(s)}
+ if(/(?<![<>=!])=(?!=)/.test(s))throw new Error('โหมดนี้รับเฉพาะนิพจน์ (ไม่มีเครื่องหมาย =) ถ้าต้องการแก้สมการ ให้กดแท็บ "แก้สมการ"');
  const n=math.parse(s),V=vars(n),rows=[{lab:'นิพจน์',x:T(n)}];let copy='';
  const simp=math.simplify(n);rows.push({lab:'ลดรูป',x:T(simp)});copy=simp.toString();
  try{const e=math.rationalize(n);rows.push({lab:'กระจาย',x:T(e)})}catch(e){}
