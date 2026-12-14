@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เครื่องคิดเลขพีชคณิต</title>
+<meta name="claude:search" content="เครื่องคิดเลขพีชคณิตออนไลน์ (algebra calculator) ที่คำนวณนิพจน์ แก้สมการเชิงเส้น กำลังสอง พหุนามและระบบสมการ ลดรูป กระจาย แยกตัวประกอบ หาอนุพันธ์และปริพันธ์ พร้อมแสดงขั้นตอนและวาดกราฟ หน้าตาเป็นเครื่องคิดเลขมีปุ่มกด ช่องพิมพ์สมการ ผลลัพธ์แบบสัญลักษณ์คณิตศาสตร์ และกราฟที่เลื่อนซูมได้ คล้ายเครื่องคิดเลขวิทยาศาสตร์หรือ Symbolab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0b3242);--soft:light-dark(#cbe8f2,#12404f);--line:light-dark(#06222e26,#dff1f726);--mut:light-dark(#3b5864,#9ec4d2);--acc:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans Thai",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:20px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#06222e;color:#dff1f7;padding:26px 0 22px;border-bottom:1px solid #dff1f726}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
+header h1 b{color:var(--acc);font-weight:700}
+header p{margin:8px 0 0;color:#9ec4d2;max-width:70ch}
+</style>
+<header><div class="wrap">
+<h1>เครื่องคิดเลข<b>พีชคณิต</b></h1>
+<p>แก้สมการ แยกตัวประกอบ กระจาย หาอนุพันธ์ และวาดกราฟ พร้อมแสดงขั้นตอน เหมือนเครื่องคิดเลขพีชคณิตในมือคุณ</p>
+</div></header>
+
+<style>
+main{display:grid;gap:18px;padding:18px 16px 40px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.tabs{display:flex;gap:6px;padding-bottom:4px;margin-bottom:12px}
+.tabs button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;min-height:92px;resize:vertical;border:2px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--ink);padding:12px 14px;font:500 22px/1.4 "Space Grotesk","Noto Sans Thai",sans-serif}
+.prev{min-height:44px;padding:8px 4px;color:var(--mut);font-size:18px;overflow-x:auto}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ex button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:6px 10px;font-size:14px;min-height:36px}
+.ex button:hover{border-color:var(--acc)}
+.cal{display:none;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.cal.on{display:flex}
+.cal label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.cal input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.keys button{min-height:48px;border:0;border-radius:12px;background:var(--soft);font:600 18px "Space Grotesk","Noto Sans Thai",sans-serif;transition:transform .08s}
+.keys button:active{transform:scale(.95)}
+.keys .n{background:var(--bg);border:1px solid var(--line)}
+.keys .o{background:var(--ink);color:var(--bg)}
+.keys .x{background:transparent;border:1px solid var(--line)}
+.keys .go{grid-column:span 2;background:var(--acc);color:#fff;font-size:18px}
+</style>
+<section class="card" aria-label="เครื่องคิดเลข">
+<div class="tabs scroll" role="tablist" id="tabs"></div>
+<textarea id="inp" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="พิมพ์นิพจน์หรือสมการ">x^2 - 5x + 6 = 0</textarea>
+<div class="prev" id="prev" aria-live="polite"></div>
+<p class="hint" id="hint"></p>
+<div class="cal" id="cal">
+<label>ปริพันธ์จาก <input id="ia" value="0" inputmode="decimal"></label>
+<label>ถึง <input id="ib" value="2" inputmode="decimal"></label>
+</div>
+<div class="ex" id="ex"></div>
+<div class="keys" id="keys"></div>
+</section>
+
+<style>
+.side{display:grid;gap:18px}
+.res .row{padding:12px 0;border-top:1px solid var(--line)}
+.res .row:first-of-type{border-top:0;padding-top:0}
+.res .lab{font-size:14px;color:var(--mut);margin-bottom:4px}
+.res .big{font-size:22px;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.res .big.ans{color:var(--acc)}
+.res .err{color:var(--acc);font-weight:600}
+.res ol{margin:0;padding-left:22px}
+.res li{margin:6px 0;overflow-x:auto;overflow-y:hidden}
+.res li .t{font-size:14px;color:var(--mut);display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.top h2{margin:0}
+.btn{border:1px solid var(--line);background:transparent;border-radius:10px;min-height:40px;min-width:40px;padding:6px 12px;font-weight:600}
+.gwrap{position:relative;height:clamp(280px,42vw,420px);border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--line);touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:grab;color:var(--ink)}
+.gctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.gctl .btn{background:var(--card)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.coord{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mut);background:var(--card);padding:2px 8px;border-radius:6px}
+.hist{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+.hist button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 4px;display:grid;gap:2px}
+.hist small{color:var(--mut);font-size:13px}
+.hist .r{overflow-x:auto;overflow-y:hidden;font-size:15px}
+.empty{color:var(--mut);font-size:14px}
+</style>
+<div class="side">
+<section class="card res" aria-live="polite">
+<div class="top"><h2>ผลลัพธ์</h2><button class="btn" id="copy" type="button">คัดลอก</button></div>
+<div id="out"><p class="empty">กำลังโหลดตัวคำนวณ…</p></div>
+</section>
+<section class="card">
+<div class="top"><h2>กราฟ</h2></div>
+<div class="gwrap">
+<canvas id="cv" aria-label="กราฟของฟังก์ชัน"></canvas>
+<div class="gctl"><button class="btn" id="zi" type="button" aria-label="ซูมเข้า">+</button><button class="btn" id="zo" type="button" aria-label="ซูมออก">−</button><button class="btn" id="zr" type="button" aria-label="รีเซ็ตมุมมอง">⟲</button></div>
+<div class="coord" id="coord"></div>
+</div>
+<div class="leg" id="leg"></div>
+</section>
+<section class="card">
+<div class="top"><h2>ประวัติ</h2><button class="btn" id="clr" type="button">ล้าง</button></div>
+<ul class="hist" id="hist"></ul>
+</section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const inp=$('inp'),out=$('out'),cv=$('cv');
+const COLORS=['#ff2e7e','#1f8fff','#f59e0b','#10b39b','#8b5cf6'];
+const CONST=new Set(['pi','e','i','E','PI','Infinity','NaN','tau','phi','true','false']);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tex=(s,d)=>{try{return katex.renderToString(s,{throwOnError:false,displayMode:!!d})}catch(e){return esc(s)}};
+
+const MODES=[
+ {id:'solve',name:'แก้สมการ',hint:'พิมพ์สมการ เช่น 2x + 3 = 11 · ระบบสมการให้ขึ้นบรรทัดใหม่ทีละสมการ (Shift+Enter)',ex:['2x + 3 = 11','x^2 - 5x + 6 = 0','2x^2 + 3x + 5 = 0','x^3 - 6x^2 + 11x - 6 = 0','x^2 - 2x - 1 = 0','(x+1)/(x-2) = 3','x + y = 10\n2x - y = 2','sin(x) = 0.5','2x + 4y = 8']},
+ {id:'alg',name:'ลดรูป · กระจาย · แยกตัวประกอบ',hint:'พิมพ์นิพจน์ (ไม่มีเครื่องหมาย =) แล้วกด คำนวณ',ex:['(x+2)(x-3)','x^3 - 8','2x^2 + 7x + 3','x^4 - 5x^2 + 4','(a+b)^3','(x^2 - 1)/(x^2 + 2x + 1)']},
+ {id:'calc',name:'คำนวณ',hint:'คำนวณค่าตัวเลข กำหนดตัวแปรได้ เช่น a = 3 แล้วบรรทัดถัดไป a^2 + 1',ex:['2^10 / (3+5)','sqrt(2) * pi','3/4 + 5/6','a = 3\nb = 4\nsqrt(a^2 + b^2)','f(x) = x^2 + 1\nf(5)','5! / 3!','log(1000) + ln(e^2)']},
+ {id:'cal',name:'อนุพันธ์ · ปริพันธ์',hint:'พิมพ์ฟังก์ชันของ x เพื่อหาอนุพันธ์ และปริพันธ์จำกัดเขตในช่วงที่กำหนด',ex:['x^3 - 2x','x^2 * sin(x)','e^(2x)','ln(x)','3x^2 + 2x + 1']},
+ {id:'graph',name:'กราฟ',hint:'หนึ่งบรรทัดต่อหนึ่งฟังก์ชัน เช่น y = x^2 - 4 (สูงสุด 5 เส้น) · ลากเพื่อเลื่อน หมุนล้อเพื่อซูม',ex:['x^2 - 4\n2x + 1','sin(x)\ncos(x)','y = x^3 - 3x','abs(x) - 2\n1/x']}
+];
+let mode='solve',scope={},lastCopy='',hist=[];
+try{hist=JSON.parse(localStorage.getItem('algcalc-hist')||'[]')}catch(e){}
+
+/* ---------- tabs, keypad ---------- */
+$('tabs').innerHTML=MODES.map(m=>`<button role="tab" id="t-${m.id}" data-m="${m.id}" type="button">${m.name}</button>`).join('');
+const K=[['x','x','v'],['y','y','v'],['(','('],[')',')'],['xⁿ','^','o'],['÷','/','o'],
+['7','7','n'],['8','8','n'],['9','9','n'],['√','sqrt('],['x²','^2','o'],['×','*','o'],
+['4','4','n'],['5','5','n'],['6','6','n'],['π','pi'],['=',' = ','o'],['−','-','o'],
+['1','1','n'],['2','2','n'],['3','3','n'],['sin','sin('],['cos','cos('],['+','+','o'],
+['0','0','n'],['.','.','n'],['e','e'],['tan','tan('],['log','log('],['ln','ln('],
+['|x|','abs('],['⏎','\n','x'],['⌫','BS','x'],['AC','AC','x']];
+$('keys').innerHTML=K.map(([l,v,c],i)=>`<button type="button" class="${c||''}" data-k="${i}" aria-label="${l==='⏎'?'ขึ้นบรรทัดใหม่':l==='⌫'?'ลบ':l==='AC'?'ล้างทั้งหมด':l}">${l}</button>`).join('')+'<button type="button" class="go" id="go">คำนวณ</button>';
+const fine=matchMedia('(pointer:fine)').matches;
+$('keys').addEventListener('click',e=>{
+ const b=e.target.closest('[data-k]');if(!b)return;const v=K[b.dataset.k][1];
+ if(v==='AC'){inp.value='';}
+ else if(v==='BS'){const s=inp.selectionStart,t=inp.selectionEnd;if(s!==t)inp.setRangeText('',s,t,'end');else if(s>0)inp.setRangeText('',s-1,s,'end');}
+ else inp.setRangeText(v,inp.selectionStart,inp.selectionEnd,'end');
+ if(fine)inp.focus();preview();
+});
+$('go').addEventListener('click',run);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
+inp.addEventListener('input',preview);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m,true)});
+$('ex').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){inp.value=MODES.find(m=>m.id===mode).ex[b.dataset.x];preview();run()}});
+function setMode(m,user){
+ mode=m;const M=MODES.find(x=>x.id===m);
+ for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.m===m);
+ $('hint').textContent=M.hint;$('cal').classList.toggle('on',m==='cal');
+ $('ex').innerHTML=M.ex.map((x,i)=>`<button type="button" data-x="${i}">${esc(x.replace(/\n/g,' ; '))}</button>`).join('');
+ try{localStorage.setItem('algcalc-mode',m)}catch(e){}
+ if(user&&inp.value.trim())run();
+}
+
+/* ---------- parsing helpers ---------- */
+function norm(s){
+ return s.replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3')
+  .replace(/√\s*([\d.]+|[a-z])/g,'sqrt($1)').replace(/√/g,'sqrt')
+  .replace(/\bln\s*\(/g,'LN(').replace(/\blog\s*\(/g,'log10(').replace(/LN\(/g,'log(');
+}
+const lines=s=>s.split(/\n|;/).map(x=>x.trim()).filter(Boolean);
+function splitEq(s){const p=s.split(/(?<![<>=!])=(?!=)/);if(p.length===1)return[s,'0'];if(p.length===2&&p[0].trim()&&p[1].trim())return p;throw new Error('สมการต้องมีเครื่องหมาย = เพียงตัวเดียว');}
+function vars(node){const s=new Set();node.traverse((n,path,parent)=>{if(n.isSymbolNode&&!(parent&&parent.isFunctionNode&&path==='fn')&&!CONST.has(n.name))s.add(n.name)});return[...s].sort();}
+const T=n=>n.toTex({parenthesis:'auto',implicit:'hide'});
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+function rfTex(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return String(n);return(n<0?'-':'')+`\\frac{${Math.abs(n)}}{${d}}`}
+function numTex(x){
+ if(!isFinite(x))return x>0?'\\infty':x<0?'-\\infty':'\\text{ไม่นิยาม}';
+ const r=Math.round(x);if(Math.abs(x-r)<1e-9*Math.max(1,Math.abs(x)))return String(r===0?0:r);
+ try{const f=math.fraction(x),n=Number(f.s)*Number(f.n),d=Number(f.d);if(d<=1000&&Math.abs(n/d-x)<1e-10)return rfTex(n,d)}catch(e){}
+ return String(+x.toPrecision(10));
+}
+const dec=x=>String(+x.toPrecision(10));
+const isNiceNum=x=>/^-?\d+$/.test(numTex(x));
+function cTex(z){const[a,b]=z;if(Math.abs(b)<1e-10)return numTex(a);const im=Math.abs(b);const it=(Math.abs(im-1)<1e-12?'':dec(im))+'i';return Math.abs(a)<1e-12?(b<0?'-':'')+it:`${dec(a)} ${b<0?'-':'+'} ${it}`}
+function polyTex(asc,v){
+ let s='';for(let k=asc.length-1;k>=0;k--){const c=asc[k];if(Math.abs(c)<1e-14)continue;const m=Math.abs(c);
+  const ct=(k>0&&Math.abs(m-1)<1e-12)?'':numTex(m);const vt=k===0?'':k===1?v:`${v}^{${k}}`;
+  s+=(s?(c<0?' - ':' + '):(c<0?'-':''))+ct+vt;}
+ return s||'0';
+}
+function getCoeffs(node,v){
+ const V=vars(node);if(!V.length)return[node.evaluate()];
+ if(V.length!==1||V[0]!==v)return null;
+ let c;try{c=(math.rationalize(node,{},true).coefficients||[]).map(Number)}catch(e){return null}
+ if(!c.length||c.some(x=>!isFinite(x)))return null;
+ const fn=node.compile(),t=1.37,val=fn.evaluate({[v]:t}),ev=a=>a.reduce((s,x,k)=>s+x*t**k,0);
+ const ok=a=>Math.abs(ev(a)-val)<1e-7*Math.max(1,Math.abs(val));
+ if(!ok(c)){c=c.slice().reverse();if(!ok(c))return null}
+ while(c.length>1&&Math.abs(c[c.length-1])<1e-13)c.pop();
+ return c;
+}
+function toInts(c){let L=1;for(const x of c){let d;try{d=Number(math.fraction(x).d)}catch(e){return null}if(d>1e6)return null;L=L/gcd(L,d)*d;if(L>1e9)return null}return{ints:c.map(x=>Math.round(x*L)),L}}
+function divisors(n){n=Math.abs(n);if(n>1e7)return null;const d=[];for(let i=1;i*i<=n;i++)if(n%i===0){d.push(i);if(i*i!==n)d.push(n/i)}return d}
+function factorPoly(c){
+ const t=toInts(c);if(!t)return null;let A=t.ints;const n0=A.length-1;
+ const g=A.reduce((a,x)=>gcd(a,x),0)||1,sg=Math.sign(A[n0])||1;A=A.map(x=>x/(g*sg));
+ const roots=[];
+ while(A.length>1&&A[0]===0){roots.push([0,1]);A=A.slice(1)}
+ const test=(p,q)=>{const n=A.length-1;let s=0n;for(let k=0;k<=n;k++)s+=BigInt(A[k])*BigInt(p)**BigInt(k)*BigInt(q)**BigInt(n-k);return s===0n};
+ const defl=(p,q)=>{const D=A.slice().reverse(),n=D.length-1,B=[D[0]/q];for(let i=1;i<n;i++)B[i]=(D[i]+p*B[i-1])/q;A=B.reverse()};
+ outer:while(A.length>1){
+  if(A.length===2){let p=-A[0],q=A[1];const h=gcd(p,q);roots.push([p/h,q/h]);A=[1];break}
+  const P=divisors(A[0]),Q=divisors(A[A.length-1]);if(!P||!Q)break;
+  for(const q of Q.sort((a,b)=>a-b))for(const p0 of P.sort((a,b)=>a-b))for(const p of[p0,-p0])if(gcd(p,q)===1&&test(p,q)){roots.push([p,q]);defl(p,q);continue outer}
+  break;
+ }
+ const grp=[];for(const[p,q]of roots){const f=grp.find(r=>r.p===p&&r.q===q);if(f)f.m++;else grp.push({p,q,m:1})}
+ grp.sort((a,b)=>b.p/b.q-a.p/a.q);
+ return{k:[sg*g,t.L],grp,rest:A};
+}
+function factorsTex(grp,rest,v){
+ const parts=grp.map(r=>{const b=r.p===0?v:polyTex([-r.p,r.q],v);return{b,m:r.m,bare:r.p===0}});
+ if(rest.length>1)parts.push({b:polyTex(rest,v),m:1});
+ const wrap=parts.length>1||true;
+ return{tex:parts.map(x=>(x.bare?x.b:`\\left(${x.b}\\right)`)+(x.m>1?`^{${x.m}}`:'')).join(''),n:parts.length,single:parts.length===1&&parts[0].m===1?parts[0].b:null};
+}
+function factorTex(F,v){
+ const f=factorsTex(F.grp,F.rest,v);const k=F.k[0]/F.k[1];
+ if(!f.n)return rfTex(F.k[0],F.k[1]);
+ const body=(f.single&&Math.abs(k-1)<1e-15)?f.single:f.tex;
+ return(Math.abs(k-1)<1e-15?'':Math.abs(k+1)<1e-15?'-':rfTex(F.k[0],F.k[1]))+body;
+}
+
+/* ---------- complex polynomial roots (Durand–Kerner) ---------- */
+const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cs=(a,b)=>[a[0]-b[0],a[1]-b[1]],
+ cd=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+function dk(asc){
+ const n=asc.length-1,a=asc.map(x=>x/asc[n]);let z=[],w=[1,0];for(let k=0;k<n;k++){z.push(w);w=cm(w,[0.4,0.9])}
+ for(let it=0;it<1500;it++){let mx=0;for(let i=0;i<n;i++){let p=[1,0];for(let k=n-1;k>=0;k--){p=cm(p,z[i]);p[0]+=a[k]}
+  let d=[1,0];for(let j=0;j<n;j++)if(j!==i)d=cm(d,cs(z[i],z[j]));const dz=cd(p,d);z[i]=cs(z[i],dz);mx=Math.max(mx,Math.hypot(dz[0],dz[1]))}if(mx<1e-15)break}
+ return z.map(([a,b])=>[a,Math.abs(b)<1e-8*Math.max(1,Math.abs(a))?0:b]);
+}
+
+/* ---------- quadratic with exact form ---------- */
+function sqf(n){let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;k*=i}return[k,m]}
+function quad(a,b,c,v,steps){
+ const D=b*b-4*a*c;
+ steps.push({t:'ใช้สูตร',x:`${v}=\\dfrac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}\\quad (a=${a},\\ b=${b},\\ c=${c})`});
+ steps.push({t:'หาค่าดิสคริมิแนนต์',x:`\\Delta=b^{2}-4ac=(${b})^{2}-4(${a})(${c})=${D}`});
+ if(D===0){steps.push({t:'Δ = 0 จึงมีคำตอบซ้ำหนึ่งค่า',x:''});return[{tex:rfTex(-b,2*a),v:[-b/(2*a),0]}]}
+ const s=Math.round(Math.sqrt(Math.abs(D)));
+ if(D>0&&s*s===D){steps.push({t:'Δ > 0 และเป็นกำลังสองสมบูรณ์ จึงได้คำตอบเป็นจำนวนตรรกยะสองค่า',x:`\\sqrt{\\Delta}=${s}`});
+  return[{tex:rfTex(-b+s,2*a),v:[(-b+s)/(2*a),0]},{tex:rfTex(-b-s,2*a),v:[(-b-s)/(2*a),0]}]}
+ const[k,m]=sqf(Math.abs(D));let g=gcd(gcd(b,k),2*a),B=-b/g,Kk=k/g,Dn=2*a/g;if(Dn<0){B=-B;Dn=-Dn}
+ const rad=(Kk===1?'':Kk)+(m===1?'':`\\sqrt{${m}}`)+(D<0?'i':'');const r1=(m===1&&Kk===1&&D<0)?'i':rad;
+ const mk=sg=>{const num=(B?`${B}${sg}`:(sg==='+'?'':'-'))+r1;return Dn===1?num:`\\dfrac{${num}}{${Dn}}`};
+ steps.push({t:D>0?'Δ > 0 ได้คำตอบจริงสองค่า (จำนวนอตรรกยะ)':'Δ < 0 ได้คำตอบเป็นจำนวนเชิงซ้อนสองค่า',x:`${v}=\\dfrac{${-b}\\pm\\sqrt{${D}}}{${2*a}}`});
+ const re=-b/(2*a),r=Math.sqrt(Math.abs(D))/(2*Math.abs(a));
+ return D>0?[{tex:mk('+'),v:[re+r,0]},{tex:mk('-'),v:[re-r,0]}]:[{tex:mk('+'),v:[re,r]},{tex:mk('-'),v:[re,-r]}];
+}
+
+/* ---------- polynomial solve ---------- */
+function polySolve(c,v,steps){
+ const n=c.length-1;
+ if(n===0)return Math.abs(c[0])<1e-12?'all':'none';
+ steps.push({t:'จัดให้อยู่ในรูปมาตรฐาน',x:polyTex(c,v)+'=0'});
+ if(n===1){steps.push({t:'ย้ายข้างแล้วหารด้วยสัมประสิทธิ์ของ '+v,x:`${v}=\\dfrac{${numTex(-c[0])}}{${numTex(c[1])}}`});return[{tex:numTex(-c[0]/c[1]),v:[-c[0]/c[1],0]}]}
+ const F=factorPoly(c);let sols=[];
+ if(n===2){const t=toInts(c);if(t){const[cc,b,a]=t.ints;if(F&&F.grp.length)steps.push({t:'แยกตัวประกอบได้',x:factorTex(F,v)+'=0'});return quad(a,b,cc,v,steps)}}
+ if(F){
+  if(F.grp.length)steps.push({t:'แยกตัวประกอบด้วยทฤษฎีบทรากตรรกยะ',x:factorTex(F,v)+'=0'});
+  for(const r of F.grp)sols.push({tex:rfTex(r.p,r.q),v:[r.p/r.q,0],m:r.m});
+  if(F.rest.length===3){const[cc,b,a]=F.rest;steps.push({t:'แก้ตัวประกอบกำลังสองที่เหลือ',x:polyTex(F.rest,v)+'=0'});sols=sols.concat(quad(a,b,cc,v,steps))}
+  else if(F.rest.length>3){steps.push({t:'ส่วนที่เหลือหาคำตอบเชิงตัวเลข',x:polyTex(F.rest,v)+'=0'});sols=sols.concat(dk(F.rest).map(z=>({tex:cTex(z),v:z,approx:1})))}
+ }else{steps.push({t:'หาคำตอบเชิงตัวเลข (วิธี Durand–Kerner)',x:''});sols=dk(c).map(z=>({tex:cTex(z),v:z,approx:1}))}
+ return sols;
+}
+function numRoots(F,lo=-50,hi=50){
+ const N=20000,h=(hi-lo)/N,o=[];let xa=lo,ya=F(xa);
+ for(let i=1;i<=N;i++){const xb=lo+i*h,yb=F(xb);
+  if(isFinite(ya)&&isFinite(yb)){if(ya===0)o.push(xa);else if(ya*yb<0){let a=xa,b=xb,fa=ya;for(let k=0;k<70;k++){const m=(a+b)/2,fm=F(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}const r=(a+b)/2;if(Math.abs(F(r))<1e-6)o.push(r)}}
+  xa=xb;ya=yb;if(o.length>40)break}
+ return o.filter((x,i)=>!i||Math.abs(x-o[i-1])>1e-7);
+}
+const fnOf=(node,v)=>{const c=node.compile();return x=>{try{const y=c.evaluate({[v]:x});return typeof y==='number'?y:NaN}catch(e){return NaN}}};
+
+/* ---------- modes ---------- */
+function solveOne(s){
+ const[L,R]=splitEq(s);const nL=math.parse(L),nR=math.parse(R),f=math.parse(`(${L})-(${R})`);
+ const V=vars(f),eq=T(nL)+'='+T(nR),steps=[],rows=[{lab:'สมการ',x:eq}];
+ if(!V.length){const ok=Math.abs(f.evaluate())<1e-10;rows.push({lab:'ผล',x:ok?'\\text{เป็นจริง}':'\\text{เป็นเท็จ}',ans:1});return{rows,copy:ok?'จริง':'เท็จ'}}
+ if(V.length>1){
+  const v=V.includes('x')?'x':V[0];const d=math.simplify(math.derivative(f,v));
+  if(vars(d).includes(v))throw new Error(`สมการหลายตัวแปรรองรับเฉพาะกรณีเชิงเส้นใน ${v} (หรือพิมพ์หลายสมการเป็นระบบ)`);
+  const f0=math.simplify(f.transform(n=>n.isSymbolNode&&n.name===v?new math.ConstantNode(0):n));
+  const sol=math.simplify(math.parse(`-(${f0.toString()})/(${d.toString()})`));
+  steps.push({t:`จัดรูปให้ ${v} อยู่ข้างเดียว`,x:`(${T(d)})\\,${v} ${'+'} (${T(f0)}) = 0`});
+  rows.push({lab:`แก้หา ${v}`,x:`${v}=${T(sol)}`,ans:1});rows.push({steps});
+  return{rows,copy:`${v} = ${sol.toString()}`};
+ }
+ const v=V[0];let num=f,den=null;
+ try{const r=math.rationalize(f,{},true);if(r.denominator){num=r.numerator;den=r.denominator}}catch(e){}
+ const c=getCoeffs(num,v);let sols;
+ const plot={fns:[{f:fnOf(nL,v),tex:T(nL)},{f:fnOf(nR,v),tex:T(nR)}],v};
+ if(den)steps.push({t:'คูณตลอดด้วยตัวส่วน (ตัวส่วนต้องไม่เป็น 0)',x:`${T(num)}=0,\\quad ${T(den)}\\neq 0`});
+ if(c){sols=polySolve(c,v,steps)}
+ else{const F=fnOf(f,v);sols=numRoots(F).map(x=>({tex:numTex(x),v:[x,0],approx:!isNiceNum(x)}));steps.push({t:'สมการไม่ใช่พหุนาม จึงหาคำตอบเชิงตัวเลขในช่วง −50 ถึง 50',x:''})}
+ if(sols==='all'){rows.push({lab:'คำตอบ',x:`\\text{ทุกจำนวนจริงเป็นคำตอบ}`,ans:1});rows.push({steps});return{rows,copy:'ทุกจำนวนจริง',plot}}
+ if(sols==='none'){rows.push({lab:'คำตอบ',x:`\\text{ไม่มีคำตอบ}`,ans:1});rows.push({steps});return{rows,copy:'ไม่มีคำตอบ',plot}}
+ let excl=[];if(den){const D=fnOf(den,v);excl=sols.filter(s=>!s.v[1]&&Math.abs(D(s.v[0]))<1e-9);sols=sols.filter(s=>!excl.includes(s))}
+ if(excl.length)steps.push({t:'ตัดคำตอบที่ทำให้ตัวส่วนเป็น 0 ออก',x:excl.map(s=>`${v}\\neq ${s.tex}`).join(',\\ ')});
+ const real=sols.filter(s=>!s.v[1]).sort((a,b)=>a.v[0]-b.v[0]),cx=sols.filter(s=>s.v[1]);const all=real.concat(cx);
+ if(!all.length)rows.push({lab:'คำตอบ',x:'\\text{ไม่มีคำตอบ}'+(c?'':'\\text{ ในช่วงที่ค้นหา}'),ans:1});
+ else rows.push({lab:all.length>1?`คำตอบ (${all.length} ค่า)`:'คำตอบ',x:all.map((s,i)=>`${v}${all.length>1?`_{${i+1}}`:''}${s.approx?'\\approx ':'='}${s.tex}${s.m>1?`\\ (\\text{ซ้ำ }${s.m}\\text{ ครั้ง})`:''}`).join('\\\\'),ans:1,disp:1});
+ const dd=all.filter(s=>!s.approx&&!isNiceNum(s.v[0])||s.v[1]&&!s.approx);
+ if(dd.length)rows.push({lab:'ค่าโดยประมาณ',x:dd.map(s=>`${s.tex.length>40?v:s.tex}\\approx ${s.v[1]?cTex(s.v):dec(s.v[0])}`).join(',\\quad ')});
+ rows.push({steps});
+ plot.pts=real.map(s=>[s.v[0],plot.fns[0].f(s.v[0])]);
+ return{rows,copy:all.map(s=>`${v} = ${s.v[1]?cTex(s.v):dec(s.v[0])}`).join(', '),plot};
+}
+function solveSys(ls){
+ const eqs=ls.map(s=>{const[L,R]=splitEq(s);return{f:math.parse(`(${L})-(${R})`),t:T(math.parse(L))+'='+T(math.parse(R))}});
+ const V=[...new Set(eqs.flatMap(e=>vars(e.f)))].sort(),fs=eqs.map(e=>e.f.compile());
+ const sc=x=>Object.fromEntries(V.map((v,i)=>[v,x[i]])),ev=x=>fs.map(f=>Number(f.evaluate(sc(x))));
+ const z=V.map(()=>0),f0=ev(z);const A=eqs.map((_,j)=>V.map((_,i)=>{const e=z.slice();e[i]=1;return ev(e)[j]-f0[j]}));
+ const rp=V.map(()=>Math.random()*3+.5),fr=ev(rp);
+ const lin=fr.every((y,j)=>Math.abs(y-(f0[j]+A[j].reduce((s,a,i)=>s+a*rp[i],0)))<1e-7*Math.max(1,Math.abs(y)));
+ if(!lin)throw new Error('ระบบสมการรองรับเฉพาะสมการเชิงเส้น');
+ const rows=[{lab:'ระบบสมการ',x:`\\begin{cases}${eqs.map(e=>e.t).join('\\\\')}\\end{cases}`}];
+ const B=f0.map(x=>-x),mt=M=>`\\begin{bmatrix}${M.map(r=>(Array.isArray(r)?r:[r]).map(numTex).join('&')).join('\\\\')}\\end{bmatrix}`;
+ const steps=[{t:'เขียนในรูปเมทริกซ์ AX = B',x:`${mt(A)}\\begin{bmatrix}${V.join('\\\\')}\\end{bmatrix}=${mt(B)}`}];
+ if(V.length!==eqs.length||Math.abs(math.det(A))<1e-12){rows.push({lab:'คำตอบ',x:'\\text{ไม่มีคำตอบเดียว (ไม่มีคำตอบ หรือมีคำตอบมากมาย)}',ans:1});rows.push({steps});return{rows,copy:'ไม่มีคำตอบเดียว'}}
+ const d=math.det(A);steps.push({t:'ดีเทอร์มิแนนต์ของ A ไม่เป็นศูนย์ จึงมีคำตอบเดียว',x:`\\det A=${numTex(d)}`});
+ const X=math.lusolve(A,B).map(r=>Number(r[0]));
+ rows.push({lab:'คำตอบ',x:V.map((v,i)=>`${v}=${numTex(X[i])}`).join(',\\quad '),ans:1});rows.push({steps});
+ let plot=null;if(V.length===2){const[a,b]=V;plot={v:a,fns:A.filter(r=>Math.abs(r[1])>1e-12).map((r,j)=>({f:x=>(B[A.indexOf(r)]-r[0]*x)/r[1],tex:eqs[A.indexOf(r)].t})),pts:[X]}}
+ return{rows,copy:V.map((v,i)=>`${v} = ${dec(X[i])}`).join(', '),plot};
+}
+function algebra(s){
+ if(/(?<![<>=!])=(?!=)/.test(s)){setMode('solve');return solve(s)}
+ const n=math.parse(s),V=vars(n),rows=[{lab:'นิพจน์',x:T(n)}];let copy='';
+ const simp=math.simplify(n);rows.push({lab:'ลดรูป',x:T(simp)});copy=simp.toString();
+ try{const e=math.rationalize(n);rows.push({lab:'กระจาย',x:T(e)})}catch(e){}
+ if(V.length===1){const v=V[0];let num=n,den=null;try{const r=math.rationalize(n,{},true);if(r.denominator){num=r.numerator;den=r.denominator}}catch(e){}
+  const cn=getCoeffs(num,v),cdn=den?getCoeffs(den,v):[1];
+  if(cn&&cdn){const N=factorPoly(cn),D=factorPoly(cdn);
+   if(N&&D){
+    if(!den){const ft=factorTex(N,v);rows.push({lab:'แยกตัวประกอบ',x:ft,ans:1})}
+    else{const canc=[];const ng=N.grp.map(r=>({...r})),dg=D.grp.map(r=>({...r}));
+     for(const a of ng){const b=dg.find(r=>r.p===a.p&&r.q===a.q);if(b){const k=Math.min(a.m,b.m);a.m-=k;b.m-=k;canc.push(a)}}
+     const nf=factorsTex(ng.filter(r=>r.m),N.rest,v),df=factorsTex(dg.filter(r=>r.m),D.rest,v);
+     let p=N.k[0]*D.k[1],q=N.k[1]*D.k[0];if(q<0){p=-p;q=-q}const g=gcd(p,q);p/=g;q/=g;
+     const nt=(p===1&&nf.n?'':p===-1&&nf.n?'-':String(p))+(nf.n?(nf.single||nf.tex):''),dt=(q===1?'':String(q))+(df.n?(df.single||df.tex):'');
+     const ft=dt?`\\dfrac{${nt}}{${dt}}`:nt;rows.push({lab:canc.length?'แยกตัวประกอบและตัดทอน':'แยกตัวประกอบ',x:ft,ans:1});
+     if(canc.length)rows.push({lab:'เงื่อนไข',x:canc.map(r=>`${v}\\neq ${rfTex(r.p,r.q)}`).join(',\\ ')});}
+   }}
+  else rows.push({lab:'แยกตัวประกอบ',x:'\\text{แยกได้เฉพาะพหุนามตัวแปรเดียวที่มีสัมประสิทธิ์ตรรกยะ}'});
+  return{rows,copy,plot:{v,fns:[{f:fnOf(n,v),tex:T(n)}]}};
+ }
+ if(V.length>1)rows.push({lab:'หมายเหตุ',x:'\\text{การแยกตัวประกอบรองรับเฉพาะตัวแปรเดียว}'});
+ else rows.push({lab:'ค่า',x:numTex(Number(n.evaluate())),ans:1});
+ return{rows,copy};
+}
+function calcMode(s){
+ const rows=[];let last=null,copy='';
+ for(const l of lines(s)){const n=math.parse(l);let r;
+  try{r=n.evaluate(scope)}catch(e){const m=/Undefined symbol (\w+)/.exec(e.message);if(m)throw new Error(`ตัวแปร ${m[1]} ยังไม่ได้กำหนดค่า — กำหนดก่อน เช่น ${m[1]} = 2 หรือใช้โหมด แก้สมการ / ลดรูป`);throw e}
+  let rt;if(typeof r==='function'){rt='\\text{นิยามฟังก์ชันแล้ว}'}
+  else if(typeof r==='number'){rt=numTex(r)+(isNiceNum(r)||!isFinite(r)?'':`\\approx ${dec(r)}`);copy=dec(r);last=r}
+  else{try{rt=T(math.parse(math.format(r,{precision:12})))}catch(e){rt=`\\text{${esc(math.format(r,{precision:12}))}}`}copy=math.format(r,{precision:12})}
+  rows.push({lab:n.isAssignmentNode||n.isFunctionAssignmentNode?'กำหนดค่า':'คำนวณ',x:T(n)+(n.isFunctionAssignmentNode?'':` = ${rt}`),ans:!n.isFunctionAssignmentNode});
+ }
+ return{rows,copy};
+}
+function calculus(s){
+ if(/(?<![<>=!])=(?!=)/.test(s))s=splitEq(s)[1];
+ const n=math.parse(s),V=vars(n),v=V.includes('x')?'x':(V[0]||'x');
+ const d1=math.simplify(math.derivative(n,v)),d2=math.simplify(math.derivative(d1,v));
+ const rows=[{lab:'ฟังก์ชัน',x:`f(${v})=${T(n)}`},{lab:'อนุพันธ์อันดับหนึ่ง',x:`f'(${v})=${T(d1)}`,ans:1},{lab:'อนุพันธ์อันดับสอง',x:`f''(${v})=${T(d2)}`}];
+ const a=Number(math.evaluate(norm($('ia').value||'0'))),b=Number(math.evaluate(norm($('ib').value||'1')));
+ const c=V.length<=1?getCoeffs(n,v):null;
+ if(c){const I=[0,...c.map((x,k)=>x/(k+1))];rows.push({lab:'ปริพันธ์ไม่จำกัดเขต',x:`\\int ${T(n)}\\,d${v}=${polyTex(I,v)}+C`});
+  if(isFinite(a)&&isFinite(b)){const P=t=>I.reduce((s,x,k)=>s+x*t**k,0);const val=P(b)-P(a);rows.push({lab:'ปริพันธ์จำกัดเขต',x:`\\int_{${numTex(a)}}^{${numTex(b)}} ${T(n)}\\,d${v}=${numTex(val)}${isNiceNum(val)?'':`\\approx ${dec(val)}`}`,ans:1})}}
+ else if(V.length<=1&&isFinite(a)&&isFinite(b)){const F=fnOf(n,v),val=simpson(F,a,b);rows.push({lab:'ปริพันธ์จำกัดเขต (เชิงตัวเลข)',x:`\\int_{${numTex(a)}}^{${numTex(b)}} ${T(n)}\\,d${v}\\approx ${isFinite(val)?dec(val):'\\text{หาค่าไม่ได้}'}`,ans:1})}
+ return{rows,copy:d1.toString(),plot:{v,fns:[{f:fnOf(n,v),tex:`f(${v})`},{f:fnOf(d1,v),tex:`f'(${v})`}]}};
+}
+function simpson(F,a,b){
+ const S=(a,b,fa,fm,fb)=>(b-a)/6*(fa+4*fm+fb);
+ const R=(a,b,fa,fm,fb,w,eps,d)=>{const m=(a+b)/2,l=(a+m)/2,r=(m+b)/2,fl=F(l),fr=F(r),L=S(a,m,fa,fl,fm),Rr=S(m,b,fm,fr,fb);
+  if(d<=0||Math.abs(L+Rr-w)<=15*eps)return L+Rr+(L+Rr-w)/15;return R(a,m,fa,fl,fm,L,eps/2,d-1)+R(m,b,fm,fr,fb,Rr,eps/2,d-1)};
+ const fa=F(a),fb=F(b),fm=F((a+b)/2);return R(a,b,fa,fm,fb,S(a,b,fa,fm,fb),1e-10,30);
+}
+function graphMode(s){
+ const fns=lines(s).slice(0,5).map(l=>{l=l.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=/,'');const n=math.parse(l);return{f:fnOf(n,'x'),tex:'y='+T(n)}});
+ return{rows:[{lab:'ฟังก์ชันที่วาด',x:fns.map(f=>f.tex).join('\\\\'),disp:1}],copy:s,plot:{v:'x',fns}};
+}
+const solve=s=>{const ls=lines(s);return ls.length>1?solveSys(ls):solveOne(ls[0])};
+
+/* ---------- run & render ---------- */
+function run(){
+ const raw=inp.value.trim();if(!raw)return;
+ if(typeof math==='undefined'){out.innerHTML='<p class="err">โหลดตัวคำนวณไม่สำเร็จ ลองรีเฟรชหน้า</p>';return}
+ const s=norm(raw);let R;
+ try{R=({solve,alg:algebra,calc:calcMode,cal:calculus,graph:graphMode})[mode](mode==='solve'||mode==='calc'||mode==='graph'?s:lines(s)[0])}
+ catch(e){out.innerHTML=`<p class="err">${esc(e.message.startsWith('Unexpected')||e.message.includes('Parenthesis')||e.message.includes('Value expected')?'รูปแบบนิพจน์ไม่ถูกต้อง: '+e.message:e.message)}</p>`;return}
+ out.innerHTML=R.rows.map(r=>r.steps?(r.steps.length?`<div class="row"><div class="lab">ขั้นตอน</div><ol>${r.steps.map(s=>`<li><span class="t">${esc(s.t)}</span>${s.x?tex(s.x):''}</li>`).join('')}</ol></div>`:''):
+  `<div class="row"><div class="lab">${esc(r.lab)}</div><div class="big${r.ans?' ans':''}">${tex(r.disp?`\\begin{gathered}${r.x}\\end{gathered}`:r.x,1)}</div></div>`).join('');
+ lastCopy=R.copy||'';
+ if(R.plot)setPlot(R.plot);
+ const main=R.rows.find(r=>r.ans)||R.rows[R.rows.length-1];
+ hist=[{m:mode,i:raw,x:main&&main.x||''}].concat(hist.filter(h=>!(h.i===raw&&h.m===mode))).slice(0,25);
+ try{localStorage.setItem('algcalc-hist',JSON.stringify(hist))}catch(e){}
+ drawHist();
+}
+function preview(){
+ if(typeof math==='undefined')return;
+ try{const ls=lines(norm(inp.value));$('prev').innerHTML=ls.slice(0,6).map(l=>{const p=l.split(/(?<![<>=!])=(?!=)/);return tex(p.map(x=>x.trim()?T(math.parse(x)):'').join('='))}).join('<br>')}
+ catch(e){$('prev').textContent='…'}
+}
+function drawHist(){
+ const ML=Object.fromEntries(MODES.map(m=>[m.id,m.name]));
+ $('hist').innerHTML=hist.length?hist.map((h,i)=>`<li><button type="button" data-h="${i}"><small>${esc(ML[h.m]||'')}</small><span>${esc(h.i.replace(/\n/g,' ; '))}</span><span class="r">${tex(h.x)}</span></button></li>`).join(''):'<li class="empty">ยังไม่มีประวัติ</li>';
+}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hist[b.dataset.h];setMode(h.m);inp.value=h.i;preview();run()});
+$('clr').addEventListener('click',()=>{hist=[];try{localStorage.removeItem('algcalc-hist')}catch(e){}drawHist()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastCopy);$('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent='คัดลอก',1400)}catch(e){$('copy').textContent='คัดลอกไม่ได้'}});
+
+/* ---------- graph ---------- */
+const G={cx:0,cy:0,s:40,fns:[],pts:[]};
+function setPlot(p){G.fns=p.fns||[];G.pts=p.pts||[];
+ if(G.pts.length){const xs=G.pts.map(q=>q[0]),mn=Math.min(...xs),mx=Math.max(...xs);G.cx=(mn+mx)/2;G.cy=0;const w=cv.clientWidth||400;G.s=Math.max(4,Math.min(80,w*0.7/Math.max(4,mx-mn+2)))}
+ $('leg').innerHTML=G.fns.map((f,i)=>`<span><i style="background:${COLORS[i%5]}"></i>${tex(f.tex)}</span>`).join('');draw()}
+function draw(){
+ const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(!w||!h)return;
+ cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const ink=getComputedStyle(cv).color,X=x=>w/2+(x-G.cx)*G.s,Y=y=>h/2-(y-G.cy)*G.s;
+ const raw=70/G.s,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*mag).find(k=>k>=raw);
+ c.strokeStyle=ink;c.fillStyle=ink;c.font='12px Inter,sans-serif';
+ c.globalAlpha=.12;c.lineWidth=1;c.beginPath();
+ const x0=G.cx-w/2/G.s,x1=G.cx+w/2/G.s,y0=G.cy-h/2/G.s,y1=G.cy+h/2/G.s;
+ for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st){c.moveTo(X(x)+.5,0);c.lineTo(X(x)+.5,h)}
+ for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st){c.moveTo(0,Y(y)+.5);c.lineTo(w,Y(y)+.5)}c.stroke();
+ c.globalAlpha=.7;c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),0);c.lineTo(X(0),h);c.moveTo(0,Y(0));c.lineTo(w,Y(0));c.stroke();
+ c.globalAlpha=.75;const ay=Math.min(h-6,Math.max(14,Y(0)+14)),ax=Math.min(w-30,Math.max(4,X(0)+4));const fm=v=>String(+v.toPrecision(6));
+ c.textAlign='center';for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st)if(Math.abs(x)>st/2)c.fillText(fm(x),X(x),ay);
+ c.textAlign='left';for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st)if(Math.abs(y)>st/2)c.fillText(fm(y),ax,Y(y)-3);
+ c.globalAlpha=1;c.lineWidth=2.5;
+ G.fns.forEach((fn,i)=>{c.strokeStyle=COLORS[i%5];c.beginPath();let pen=false,py=0;
+  for(let px=0;px<=w;px+=.5){const y=fn.f(G.cx+(px-w/2)/G.s),yy=Y(y);
+   if(!isFinite(y)||Math.abs(yy)>1e5){pen=false;continue}
+   if(pen&&Math.abs(yy-py)>h)pen=false;
+   if(pen)c.lineTo(px,yy);else c.moveTo(px,yy);pen=true;py=yy}
+  c.stroke()});
+ for(const[x,y]of G.pts){if(!isFinite(y))continue;c.fillStyle='#ff2e7e';c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
+  c.fillStyle=ink;c.textAlign='left';c.font='600 13px Inter,sans-serif';c.fillText(`(${fm(x)}, ${fm(y)})`,X(x)+9,Y(y)-9)}
+}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:G.cx,cy:G.cy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),gx=G.cx+(e.clientX-r.left-r.width/2)/G.s,gy=G.cy-(e.clientY-r.top-r.height/2)/G.s;
+ $('coord').textContent=`x ${+gx.toPrecision(4)} · y ${+gy.toPrecision(4)}`;
+ if(drag){G.cx=drag.cx-(e.clientX-drag.x)/G.s;G.cy=drag.cy+(e.clientY-drag.y)/G.s;draw()}});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor=''});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left-r.width/2,my=e.clientY-r.top-r.height/2;
+ const gx=G.cx+mx/G.s,gy=G.cy-my/G.s,k=Math.exp(-e.deltaY*0.0015);G.s=Math.min(5000,Math.max(.5,G.s*k));G.cx=gx-mx/G.s;G.cy=gy+my/G.s;draw()},{passive:false});
+const zoom=k=>{G.s=Math.min(5000,Math.max(.5,G.s*k));draw()};
+$('zi').addEventListener('click',()=>zoom(1.4));$('zo').addEventListener('click',()=>zoom(1/1.4));$('zr').addEventListener('click',()=>{G.cx=0;G.cy=0;G.s=40;draw()});
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+
+/* ---------- start ---------- */
+let m0='solve';try{m0=localStorage.getItem('algcalc-mode')||'solve'}catch(e){}
+setMode(MODES.some(m=>m.id===m0)?m0:'solve');
+if(m0!=='solve')inp.value=MODES.find(m=>m.id===m0).ex[1];
+drawHist();preview();run();
+}
+</script>
+</body>
+</html>
